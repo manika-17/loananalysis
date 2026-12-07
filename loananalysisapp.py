@@ -2,12 +2,15 @@ import streamlit as st
 import pandas as pd
 import pickle
 from pathlib import Path
-with open(Path(__file__).with_name('my_model.pkl'),'rb') as f:
+with open(Path(__file__).with_name('loananalysis_model.pkl'),'rb') as f:
     bundle=pickle.load(f)
 st.title('Loan approval and lender matching')
 row={}
 for k,v in bundle['defaults'].items():
-    row[k]=st.number_input(k,value=float(v))
+    if k == 'Ever_Bankrupt_or_Foreclose':
+        row[k] = st.selectbox(k, [0, 1], index=int(v))
+    else:
+        row[k]=st.number_input(k,value=float(v))
 for k,v in bundle['categories'].items():
     if k!='Lender': row[k]=st.selectbox(k,v)
 if st.button('Compare lenders'):
